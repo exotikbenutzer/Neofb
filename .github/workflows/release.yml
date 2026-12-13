@@ -247,7 +247,7 @@ jobs:
           ARTIFACT_NAME: "built-ipa-package"
           APP_SLUG: ""
           INJECT_FBP: "false"
-          INJECT_ZX: "false"
+          INJECT_ZX: "true"
           SIGN_TARGET: "both"
         run: |
           set -euo pipefail
