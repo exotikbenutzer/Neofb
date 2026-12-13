@@ -198,7 +198,9 @@ jobs:
       - name: Rename IPA to include IPA version
         if: matrix.ipa
         run: |
-          mv "main/packages/$(ls -t main/packages | head -n1)" \
+          LATEST_IPA=$(find main/packages -maxdepth 1 -type f \( -name '*.ipa' -o -name '*.tipa' \) -exec stat -f '%m %N' {} + |
+            sort -rn | head -n1 | cut -d' ' -f2-)
+          mv "$LATEST_IPA" \
              "main/packages/${{ steps.tweak_info.outputs.name }}-${{ matrix.deploy_format }}-X_${{ steps.tweak_info.outputs.version }}_${{ steps.x_version.outputs.version }}.${IPA_EXT}"
         env:
           IPA_EXT: ${{ matrix.deploy_format == 'trollstore' && 'tipa' || 'ipa' }}
@@ -207,9 +209,9 @@ jobs:
         if: matrix.ipa
         run: |
           cd ${{ github.workspace }}/main
-          IMAGE_FLAG=""
-          if [ -f resource-pack.zip ]; then IMAGE_FLAG="--resource-pack resource-pack.zip"; fi
-          ./rebrand.sh --twitter-branding $IMAGE_FLAG \
+          IMAGE_ARGS=()
+          if [ -f resource-pack.zip ]; then IMAGE_ARGS=(--resource-pack resource-pack.zip); fi
+          ./rebrand.sh --twitter-branding "${IMAGE_ARGS[@]}" \
             -o "packages/${{ steps.tweak_info.outputs.name }}-${{ matrix.deploy_format }}-Twitter_${{ steps.tweak_info.outputs.version }}_${{ steps.x_version.outputs.version }}.${IPA_EXT}" \
             "packages/${{ steps.tweak_info.outputs.name }}-${{ matrix.deploy_format }}-X_${{ steps.tweak_info.outputs.version }}_${{ steps.x_version.outputs.version }}.${IPA_EXT}"
         env:
